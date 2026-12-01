@@ -1,0 +1,5 @@
+docker compose up -d --build
+
+docker compose exec astro npm run codegen
+
+docker compose down -v

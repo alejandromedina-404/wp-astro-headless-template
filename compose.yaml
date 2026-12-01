@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: wp_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root_password_segura}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-wordpress}
+      MARIADB_USER: ${MARIADB_USER:-wp_user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-wp_password_segura}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wp_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8080}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE:-wordpress}
+      WORDPRESS_DB_USER: ${MARIADB_USER:-wp_user}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD:-wp_password_segura}
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+
+  astro:
+    build:
+      context: ./astro
+    container_name: astro_front
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    ports:
+      - "${ASTRO_PORT:-4321}:4321"
+    environment:
+      WP_INTERNAL_URL: http://wordpress:80
+      PUBLIC_WP_URL: http://localhost:${WP_PORT:-8080}
+    volumes:
+      - ./astro/src:/app/src
+      - ./astro/public:/app/public
+      - ./astro/codegen.ts:/app/codegen.ts
+
+volumes:
+  db_data:

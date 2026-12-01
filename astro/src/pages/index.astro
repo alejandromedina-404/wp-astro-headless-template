@@ -1,0 +1,29 @@
+---
+import { wpQuery } from '../lib/wpgraphql';
+
+const query = /* GraphQL */ `
+  query GetSiteInfo {
+    generalSettings {
+      title
+      description
+    }
+  }
+`;
+
+const data = await wpQuery<{
+  generalSettings?: { title?: string | null; description?: string | null } | null;
+}>(query);
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>{data.generalSettings?.title || 'WordPress Headless + Astro'}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{data.generalSettings?.title || 'Sitio listo'}</h1>
+      <p>{data.generalSettings?.description}</p>
+    </main>
+  </body>
+</html>
