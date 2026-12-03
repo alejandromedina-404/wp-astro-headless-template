@@ -5,7 +5,6 @@ A fully containerized local development template for building websites using **W
 ## 📋 Prerequisites
 
 * [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/) installed and running.
-* *(Optional)* If you use **Cloudflare WARP** or another corporate VPN, make sure to pause it or exclude Docker subnets (`172.17.0.0/16`) to avoid SSL errors when downloading plugins from `api.wordpress.org`.
 
 ## 📁 Project Structure
 
@@ -57,7 +56,6 @@ Once running, you will have access to:
 ### 3. Initial WordPress setup
 
 1. Open `http://localhost:8080` and complete the WordPress installation wizard.
-2. Go to **Settings > Permalinks**, select **Post name**, and save your changes.
 3. Activate the **WPGraphQL** and **Advanced Custom Fields (ACF)** plugins (if they are not in `wp-content/plugins/`, install them from the dashboard).
 4. Go to **GraphQL > Settings** and enable **Enable Public Introspection** (required to generate TypeScript types).
 5. When creating your **Field Groups** in ACF, make sure to toggle **Show in GraphQL** on and assign them a **GraphQL Field Name**.
